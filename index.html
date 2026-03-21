@@ -1,1 +1,119 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本語擬音語・擬態語辞典</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>💬 擬音語辞典 日本語擬音語・擬態語辞典</h1><p class="sub">onomatopoeia-dict</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>オノマトペ辞典</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Hiragino Kaku Gothic ProN',sans-serif;background:#f0f4f8;color:#334;min-height:100vh;padding:1.5rem}
+.container{max-width:700px;margin:0 auto}
+h1{text-align:center;font-size:1.8rem;color:#2d3a8c;margin-bottom:.2rem}
+.sub{text-align:center;color:#889;font-size:.85rem;margin-bottom:1.2rem}
+.search-box{position:relative;margin-bottom:1rem}
+.search-box input{width:100%;padding:.9rem 1rem .9rem 2.8rem;border:2px solid #dde;border-radius:14px;font-size:1rem;background:#fff;outline:none;transition:border-color .3s;font-family:inherit}
+.search-box input:focus{border-color:#5b6abf}
+.search-box::before{content:'🔍';position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1.1rem}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.filter-btn{padding:.4rem .9rem;border:2px solid #dde;border-radius:999px;background:#fff;cursor:pointer;font-size:.8rem;font-family:inherit;transition:all .3s;color:#667}
+.filter-btn:hover{border-color:#5b6abf}
+.filter-btn.active{background:#5b6abf;color:#fff;border-color:#5b6abf}
+.card{background:#fff;border-radius:14px;padding:1.2rem;margin-bottom:.8rem;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid #eef;transition:transform .2s;animation:fadeUp .4s ease}
+.card:hover{transform:translateY(-2px)}
+.card-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
+.word{font-size:1.4rem;font-weight:800;color:#2d3a8c}
+.category{font-size:.7rem;padding:.2rem .6rem;border-radius:999px;font-weight:600}
+.cat-sound{background:#e3f2fd;color:#1565c0}.cat-emotion{background:#fce4ec;color:#c62828}
+.cat-state{background:#e8f5e9;color:#2e7d32}.cat-action{background:#fff3e0;color:#e65100}
+.cat-weather{background:#f3e5f5;color:#7b1fa2}.cat-texture{background:#e0f7fa;color:#00695c}
+.meaning{color:#556;line-height:1.6;margin-bottom:.5rem;font-size:.9rem}
+.example{background:#f8f9fc;border-radius:8px;padding:.6rem .8rem;font-size:.85rem;color:#667;border-left:3px solid #5b6abf}
+.count{text-align:center;color:#99a;font-size:.8rem;margin-bottom:.8rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){h1{font-size:1.4rem}.word{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>オノマトペ辞典</h1>
+  <p class="sub">日本語の擬音語・擬態語を検索</p>
+  <div class="search-box"><input id="search" placeholder="オノマトペを検索..." oninput="render()"></div>
+  <div class="filters" id="filters"></div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+</div>
+<script>
+const cats={sound:'音',emotion:'感情',state:'状態',action:'動作',weather:'天気',texture:'質感'};
+const catClass={sound:'cat-sound',emotion:'cat-emotion',state:'cat-state',action:'cat-action',weather:'cat-weather',texture:'cat-texture'};
+const data=[
+  {w:'ワクワク',cat:'emotion',m:'期待や楽しみで胸が弾む様子',ex:'遠足の前日はワクワクして眠れなかった。'},
+  {w:'ドキドキ',cat:'emotion',m:'緊張や興奮で心臓が速く打つ様子',ex:'告白する前にドキドキが止まらない。'},
+  {w:'イライラ',cat:'emotion',m:'思い通りにならず腹が立つ様子',ex:'電車が遅れてイライラする。'},
+  {w:'ウキウキ',cat:'emotion',m:'嬉しくて気分が浮き立つ様子',ex:'デートの日はウキウキした気分になる。'},
+  {w:'シクシク',cat:'emotion',m:'静かに泣く様子',ex:'子供がシクシク泣いていた。'},
+  {w:'ニコニコ',cat:'emotion',m:'嬉しそうに微笑む様子',ex:'おばあちゃんはいつもニコニコしている。'},
+  {w:'ガタガタ',cat:'sound',m:'硬いものが振動して出す音',ex:'地震でガタガタと窓が揺れた。'},
+  {w:'パチパチ',cat:'sound',m:'小さく弾ける音、拍手の音',ex:'焚き火がパチパチと音を立てた。'},
+  {w:'ゴロゴロ',cat:'sound',m:'重いものが転がる音、雷の音',ex:'遠くでゴロゴロと雷が鳴っている。'},
+  {w:'バタバタ',cat:'sound',m:'忙しく動き回る音や様子',ex:'朝はバタバタして大変だ。'},
+  {w:'サラサラ',cat:'texture',m:'滑らかで軽い手触りや流れ',ex:'サラサラの髪の毛が風になびく。'},
+  {w:'ベトベト',cat:'texture',m:'粘りつく不快な感触',ex:'汗でベトベトになった。'},
+  {w:'フワフワ',cat:'texture',m:'柔らかく軽い様子',ex:'焼きたてのパンがフワフワだ。'},
+  {w:'ツルツル',cat:'texture',m:'表面が滑らかで滑りやすい様子',ex:'雨で道がツルツルに滑る。'},
+  {w:'モチモチ',cat:'texture',m:'弾力があって柔らかい様子',ex:'このお餅はモチモチしていて美味しい。'},
+  {w:'ピカピカ',cat:'state',m:'光り輝く様子、新品の様子',ex:'ピカピカの新車を買った。'},
+  {w:'ボロボロ',cat:'state',m:'古くて傷んでいる様子',ex:'使い込んだカバンがボロボロになった。'},
+  {w:'グッスリ',cat:'state',m:'深く熟睡する様子',ex:'疲れていたのでグッスリ眠れた。'},
+  {w:'スッキリ',cat:'state',m:'気分が晴れやかな様子',ex:'掃除してスッキリした。'},
+  {w:'ヘトヘト',cat:'state',m:'疲れ果てている様子',ex:'マラソンの後でヘトヘトだ。'},
+  {w:'テクテク',cat:'action',m:'一歩一歩しっかり歩く様子',ex:'子供がテクテクと歩いていく。'},
+  {w:'ゴクゴク',cat:'action',m:'勢いよく飲む様子',ex:'冷たい水をゴクゴク飲んだ。'},
+  {w:'パクパク',cat:'action',m:'口を大きく開けて食べる様子',ex:'お腹が空いてパクパク食べた。'},
+  {w:'キョロキョロ',cat:'action',m:'あちこちを見回す様子',ex:'迷子になってキョロキョロしている。'},
+  {w:'ウロウロ',cat:'action',m:'目的なくあちこち歩き回る様子',ex:'お店の前をウロウロする。'},
+  {w:'ザーザー',cat:'weather',m:'激しい雨の音',ex:'ザーザーと大雨が降っている。'},
+  {w:'シトシト',cat:'weather',m:'静かに降る小雨の様子',ex:'シトシトと小雨が降り続く。'},
+  {w:'ビュービュー',cat:'weather',m:'強い風が吹く音',ex:'台風でビュービューと風が吹く。'},
+  {w:'ポカポカ',cat:'weather',m:'暖かくて気持ちいい様子',ex:'春のポカポカ陽気が心地いい。'},
+  {w:'ジメジメ',cat:'weather',m:'湿度が高く不快な様子',ex:'梅雨でジメジメした日が続く。'},
+];
+let activeFilter='all';
+const filters=document.getElementById('filters');
+const allBtn=document.createElement('button');
+allBtn.className='filter-btn active';allBtn.textContent='すべて';
+allBtn.onclick=()=>{activeFilter='all';updateFilters();render()};
+filters.appendChild(allBtn);
+Object.entries(cats).forEach(([k,v])=>{
+  const b=document.createElement('button');
+  b.className='filter-btn';b.textContent=v;
+  b.onclick=()=>{activeFilter=k;updateFilters();render()};
+  filters.appendChild(b);
+});
+function updateFilters(){
+  document.querySelectorAll('.filter-btn').forEach((b,i)=>{
+    const key=i===0?'all':Object.keys(cats)[i-1];
+    b.classList.toggle('active',key===activeFilter);
+  });
+}
+function render(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const filtered=data.filter(d=>{
+    const matchCat=activeFilter==='all'||d.cat===activeFilter;
+    const matchQ=!q||d.w.toLowerCase().includes(q)||d.m.includes(q);
+    return matchCat&&matchQ;
+  });
+  document.getElementById('count').textContent=`${filtered.length}件のオノマトペ`;
+  document.getElementById('list').innerHTML=filtered.map(d=>`
+    <div class="card">
+      <div class="card-header">
+        <span class="word">${d.w}</span>
+        <span class="category ${catClass[d.cat]}">${cats[d.cat]}</span>
+      </div>
+      <p class="meaning">${d.m}</p>
+      <div class="example">「${d.ex}」</div>
+    </div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
